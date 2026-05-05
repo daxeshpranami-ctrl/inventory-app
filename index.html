@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock Management System</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Stock Management System</h1>
+            <div class="user-info">
+                <span id="currentUser">User: Admin</span>
+                <span id="syncStatus" style="color: #ffd700;">●  Initializing...</span>
+                <button id="syncNowBtn" class="btn-sync">Sync Now</button>
+                <span id="currentDateTime"></span>
+            </div>
+        </header>
+
+        <nav class="tabs">
+            <button class="tab-btn active" onclick="showTab('materials')">Materials Master</button>
+            <button class="tab-btn" onclick="showTab('inward')">Stock Inward</button>
+            <button class="tab-btn" onclick="showTab('consumed')">Materials Consumed</button>
+            <button class="tab-btn" onclick="showTab('reports')">Reports</button>
+            <button class="tab-btn" onclick="showTab('qa')">QA Status</button>
+        </nav>
+
+        <!-- Materials Master Tab -->
+        <div id="materials" class="tab-content active">
+            <h2>Materials Master Data</h2>
+            
+            <!-- Code Format Guide -->
+            <div class="info-box">
+                <h4>Material Code Format Guide</h4>
+                <div class="info-grid">
+                    <div><strong>Raw Material:</strong> RAW00001</div>
+                    <div><strong>Packing Material:</strong> PACK0001</div>
+                    <div><strong>Consumable:</strong> CONS0001</div>
+                    <div><strong>Service:</strong> SERV0001</div>
+                    <div><strong>General:</strong> GENL0001</div>
+                </div>
+                <p style="margin-top: 15px;">
+                    ℹ️ Codes are auto-generated when you select Material Type.
+                </p>
+            </div>
+
+            <form id="materialsForm" class="form-container">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Material Type *</label>
+                        <select id="matType" required onchange="generateMaterialCode()">
+                            <option value="">Select Type First</option>
+                            <option value="RAW">Raw Material</option>
+                            <option value="PACK">Packing Material</option>
+                            <option value="CONS">Consumable</option>
+                            <option value="SERV">Service</option>
+                            <option value="GENL">General</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Material Code (Auto-Generated)</label>
+                        <input type="text" id="matCode" required readonly>
+                        <small>Auto-generated based on Material Type</small>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Material Details *</label>
+                        <input type="text" id="matDetails" required placeholder="Enter material description">
+                    </div>
+                    <div class="form-group">
+                        <label>UOM (Unit of Measurement) *</label>
+                        <select id="matUOM" required>
+                            <option value="">Select UOM</option>
+                            
+                            <!-- Weight/Mass - Metric -->
+                            <optgroup label="═══ WEIGHT - METRIC ═══">
+                                <option value="MG">Milligram (mg)</option>
+                                <option value="G">Gram (g)</option>
+                                <option value="KG">Kilogram (kg)</option>
+                                <option value="TONNE">Tonne (t)</option>
+                            </optgroup>
+                            
+                            <!-- Weight/Mass - Imperial -->
+                            <optgroup label="═══ WEIGHT - IMPERIAL ═══">
+                                <option value="OZ">Ounce (oz)</option>
+                                <option value="LB">Pound (lb)</option>
+                                <option value="STONE">Stone (st)</option>
+                                <option value="CWT">Hundredweight (cwt)</option>
+                                <option value="TON-UK">Ton UK (long ton)</option>
+                            </optgroup>
+                            
+                            <!-- Volume - Metric -->
+                            <optgroup label="═══ VOLUME - METRIC ═══">
+                                <option value="ML">Millilitre (ml)</option>
+                                <option value="CL">Centilitre (cl)</option>
+                                <option value="DL">Decilitre (dl)</option>
+                                <option value="L">Litre (l)</option>
+                                <option value="DAL">Decalitre (dal)</option>
+                                <option value="HL">Hectolitre (hl)</option>
+                                <option value="M3">Cubic Metre (m³)</option>
+                            </optgroup>
+                            
+                            <!-- Volume - Imperial -->
+                            <optgroup label="═══ VOLUME - IMPERIAL ═══">
+                                <option value="FL-OZ">Fluid Ounce (fl oz)</option>
+                                <option value="GILL">Gill (gi)</option>
+                                <option value="PINT">Pint (pt)</option>
+                                <option value="QUART">Quart (qt)</option>
+                                <option value="GALLON">Gallon (gal)</option>
+                                <option value="BARREL">Barrel (bbl)</option>
+                                <option value="FT3">Cubic Foot (ft³)</option>
+                                <option value="YD3">Cubic Yard (yd³)</option>
+                            </optgroup>
+                            
+                            <!-- Length - Metric -->
+                            <optgroup label="═══ LENGTH - METRIC ═══">
+                                <option value="MM">Millimetre (mm)</option>
+                                <option value="CM">Centimetre (cm)</option>
+                                <option value="M">Metre (m)</option>
+                                <option value="KM">Kilometre (km)</option>
+                            </optgroup>
+                            
+                            <!-- Length - Imperial -->
+                            <optgroup label="═══ LENGTH - IMPERIAL ═══">
+                                <option value="INCH">Inch (in)</option>
+                                <option value="FOOT">Foot (ft)</option>
+                                <option value="YARD">Yard (yd)</option>
+                                <option value="CHAIN">Chain (ch)</option>
+                                <option value="FURLONG">Furlong (fur)</option>
+                                <option value="MILE">Mile (mi)</option>
+                            </optgroup>
+                            
+                            <!-- Area - Metric -->
+                            <optgroup label="═══ AREA - METRIC ═══">
+                                <option value="MM2">Square Millimetre (mm²)</option>
+                                <option value="CM2">Square Centimetre (cm²)</option>
+                                <option value="M2">Square Metre (m²)</option>
+                                <option value="HECTARE">Hectare (ha)</option>
+                                <option value="KM2">Square Kilometre (km²)</option>
+                            </optgroup>
+                            
+                            <!-- Area - Imperial -->
+                            <optgroup label="═══ AREA - IMPERIAL ═══">
+                                <option value="IN2">Square Inch (in²)</option>
+                                <option value="FT2">Square Foot (ft²)</option>
+                                <option value="YD2">Square Yard (yd²)</option>
+                                <option value="ACRE">Acre (ac)</option>
+                                <option value="MI2">Square Mile (mi²)</option>
+                            </optgroup>
+                            
+                            <!-- Packaging Units -->
+                            <optgroup label="═══ PACKAGING ═══">
+                                <option value="PCS">Pieces (pcs)</option>
+                                <option value="PAIR">Pair (pr)</option>
+                                <option value="DOZEN">Dozen (doz)</option>
+                                <option value="GROSS">Gross (gr)</option>
+                                <option value="SET">Set</option>
+                                <option value="KIT">Kit</option>
+                                <option value="PACK">Pack</option>
+                                <option value="BOX">Box</option>
+                                <option value="CARTON">Carton (ctn)</option>
+                                <option value="CASE">Case</option>
+                                <option value="CRATE">Crate</option>
+                                <option value="PALLET">Pallet</option>
+                                <option value="BUNDLE">Bundle (bdl)</option>
+                                <option value="BALE">Bale</option>
+                                <option value="BAG">Bag</option>
+                                <option value="SACK">Sack</option>
+                                <option value="DRUM">Drum</option>
+                                <option value="CAN">Can</option>
+                                <option value="JAR">Jar</option>
+                                <option value="BOTTLE">Bottle (btl)</option>
+                                <option value="TUBE">Tube</option>
+                                <option value="TIN">Tin</option>
+                                <option value="CONTAINER">Container</option>
+                            </optgroup>
+                            
+                            <!-- Textile & Sheet Materials -->
+                            <optgroup label="═══ TEXTILE & SHEET ═══">
+                                <option value="ROLL">Roll</option>
+                                <option value="SHEET">Sheet</option>
+                                <option value="PANEL">Panel</option>
+                                <option value="BOARD">Board</option>
+                                <option value="PLATE">Plate</option>
+                                <option value="REAM">Ream (rm)</option>
+                                <option value="BOLT">Bolt</option>
+                            </optgroup>
+                            
+                            <!-- Other Common Units -->
+                            <optgroup label="═══ OTHER UNITS ═══">
+                                <option value="EACH">Each (ea)</option>
+                                <option value="UNIT">Unit</option>
+                                <option value="LOT">Lot</option>
+                                <option value="BATCH">Batch</option>
+                                <option value="LOAD">Load</option>
+                                <option value="COIL">Coil</option>
+                                <option value="SPOOL">Spool</option>
+                                <option value="REEL">Reel</option>
+                                <option value="LENGTH">Length</option>
+                                <option value="STRIP">Strip</option>
+                                <option value="BAR">Bar</option>
+                                <option value="ROD">Rod</option>
+                                <option value="PIPE">Pipe</option>
+                                <option value="TUBE-UNIT">Tube (unit)</option>
+                            </optgroup>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Min Stock Level *</label>
+                        <input type="number" id="matMinStock" required step="0.01" placeholder="Minimum stock alert level">
+                    </div>
+                    <div class="form-group">
+                        <label>Max Stock Level *</label>
+                        <input type="number" id="matMaxStock" required step="0.01" placeholder="Maximum stock level">
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-save">Save Material</button>
+                    <button type="button" class="btn btn-edit" id="matEditBtn" style="display:none">Update</button>
+                    <button type="button" class="btn btn-reset" onclick="resetMaterialForm()">Reset</button>
+                </div>
+            </form>
+            
+            <div class="table-container">
+                <h3>Materials List</h3>
+                <input type="text" id="matSearch" placeholder="Search materials..." class="search-box">
+                <div style="overflow-x: auto;">
+                    <table id="materialsTable">
+                        <thead>
+                            <tr>
+                                <th>Code</th>
+                                <th>Type</th>
+                                <th>Details</th>
+                                <th>UOM</th>
+                                <th>Min Stock</th>
+                                <th>Max Stock</th>
+                                <th>Current Stock</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="materialsTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stock Inward Tab -->
+        <div id="inward" class="tab-content">
+            <h2>Stock Inward (GRN)</h2>
+            <form id="inwardForm" class="form-container">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>GRN No</label>
+                        <input type="text" id="grnNo" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label>Date & Time</label>
+                        <input type="text" id="grnDateTime" readonly>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group autocomplete-wrapper">
+                        <label>Material Code *</label>
+                        <input type="text" id="inwardMatCode" required autocomplete="off" placeholder="Type 3+ characters...">
+                        <div id="matCodeSuggestions" class="suggestions"></div>
+                    </div>
+                    <div class="form-group">
+                        <label>Material Details</label>
+                        <input type="text" id="inwardMatDetails" readonly>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Quantity *</label>
+                        <input type="number" id="inwardQty" required step="0.01" placeholder="Enter quantity">
+                    </div>
+                    <div class="form-group">
+                        <label>UOM</label>
+                        <input type="text" id="inwardUOM" readonly>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Supplier Name *</label>
+                        <input type="text" id="supplierName" required placeholder="Enter supplier name">
+                    </div>
+                    <div class="form-group">
+                        <label>Invoice No *</label>
+                        <input type="text" id="invoiceNo" required placeholder="Enter invoice number">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Invoice Date *</label>
+                        <input type="date" id="invoiceDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Received By *</label>
+                        <input type="text" id="receivedBy" required placeholder="Enter receiver name">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Storage Location *</label>
+                        <input type="text" id="storageLocation" required placeholder="E.g., Warehouse A - Rack 1">
+                    </div>
+                    <div class="form-group">
+                        <label>QA Approval *</label>
+                        <select id="qaApproval" required>
+                            <option value="">Pending</option>
+                            <option value="YES">YES</option>
+                            <option value="NO">NO</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Batch Number</label>
+                        <input type="text" id="batchNumber" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label>Remarks</label>
+                        <input type="text" id="inwardRemarks" placeholder="Optional remarks">
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-save">Save GRN</button>
+                    <button type="button" class="btn btn-edit" id="inwardEditBtn" style="display:none">Update</button>
+                    <button type="button" class="btn btn-reset" onclick="resetInwardForm()">Reset</button>
+                </div>
+            </form>
+            
+            <div class="table-container">
+                <h3>Recent GRN Entries</h3>
+                <input type="text" id="grnSearch" placeholder="Search GRN..." class="search-box">
+                <div style="overflow-x: auto;">
+                    <table id="inwardTable">
+                        <thead>
+                            <tr>
+                                <th>GRN No</th>
+                                <th>Date</th>
+                                <th>Material</th>
+                                <th>Qty</th>
+                                <th>Supplier</th>
+                                <th>Batch No</th>
+                                <th>QA Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inwardTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Materials Consumed Tab -->
+        <div id="consumed" class="tab-content">
+            <h2>Materials Consumed</h2>
+            
+            <!-- Unit Conversion Info -->
+            <div class="info-box" style="border-left-color: #ffc107; background: linear-gradient(135deg, #fff3cd 0%, #ffe8a1 100%);">
+                <h4 style="color: #856404;">⚖️ Unit Conversion Active</h4>
+                <p style="color: #856404;">
+                    You can consume in different units than received. Example: Receive 1 Tonne, consume 500 KG automatically converts.
+                </p>
+            </div>
+
+            <form id="consumedForm" class="form-container">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Date & Time</label>
+                        <input type="text" id="consumedDateTime" readonly>
+                    </div>
+                    <div class="form-group autocomplete-wrapper">
+                        <label>Material Code *</label>
+                        <input type="text" id="consumedMatCode" required autocomplete="off" placeholder="Type 3+ characters...">
+                        <div id="consumedMatCodeSuggestions" class="suggestions"></div>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Material Details</label>
+                        <input type="text" id="consumedMatDetails" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label>Base UOM (From Master)</label>
+                        <input type="text" id="consumedUOM" readonly>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Select Batch (FIFO - Approved Only) *</label>
+                        <select id="batchSelect" required>
+                            <option value="">Select Batch</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Available Stock in Batch</label>
+                        <input type="text" id="batchStock" readonly>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Total Available Stock (All Batches)</label>
+                        <input type="text" id="totalAvailableStock" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label>Consumption UOM *</label>
+                        <select id="consumptionUOM" required>
+                            <option value="">Select UOM for Consumption</option>
+                        </select>
+                        <small>Select unit you want to consume in</small>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Consumed Quantity *</label>
+                        <input type="number" id="consumedQty" required step="0.01" placeholder="Enter quantity to consume">
+                    </div>
+                    <div class="form-group">
+                        <label>Equivalent in Base UOM</label>
+                        <input type="text" id="convertedQty" readonly style="background-color: #fff3cd; font-weight: bold; color: #856404;">
+                        <small style="color: #856404;">Auto-calculated conversion</small>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Entry By *</label>
+                        <input type="text" id="entryBy" required placeholder="Enter your name">
+                    </div>
+                    <div class="form-group">
+                        <label>Remarks</label>
+                        <input type="text" id="consumedRemarks" placeholder="Optional remarks">
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-save">Save Consumption</button>
+                    <button type="button" class="btn btn-edit" id="consumedEditBtn" style="display:none">Update</button>
+                    <button type="button" class="btn btn-reset" onclick="resetConsumedForm()">Reset</button>
+                </div>
+            </form>
+            
+            <div class="table-container">
+                <h3>Recent Consumption Entries</h3>
+                <input type="text" id="consumedSearch" placeholder="Search consumption..." class="search-box">
+                <div style="overflow-x: auto;">
+                    <table id="consumedTable">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Material Code</th>
+                                <th>Material Details</th>
+                                <th>Batch No</th>
+                                <th>Qty Consumed</th>
+                                <th>UOM</th>
+                                <th>Entry By</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="consumedTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reports Tab -->
+        <div id="reports" class="tab-content">
+            <h2>Inventory Reports</h2>
+            <div class="report-filters">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Report Type</label>
+                        <select id="reportType">
+                            <option value="inventory">Inventory Report</option>
+                            <option value="inward">Inward Report</option>
+                            <option value="consumed">Consumption Report</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Filter By</label>
+                        <select id="filterType">
+                            <option value="all">All</option>
+                            <option value="date">Date Range</option>
+                            <option value="month">Month</option>
+                            <option value="year">Year</option>
+                            <option value="material">Material</option>
+                            <option value="supplier">Supplier</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row" id="dateRangeFilter" style="display:none">
+                    <div class="form-group">
+                        <label>From Date</label>
+                        <input type="date" id="fromDate">
+                    </div>
+                    <div class="form-group">
+                        <label>To Date</label>
+                        <input type="date" id="toDate">
+                    </div>
+                </div>
+                <div class="form-row" id="monthFilter" style="display:none">
+                    <div class="form-group">
+                        <label>Month</label>
+                        <input type="month" id="monthSelect">
+                    </div>
+                </div>
+                <div class="form-row" id="yearFilter" style="display:none">
+                    <div class="form-group">
+                        <label>Year</label>
+                        <select id="yearSelect"></select>
+                    </div>
+                </div>
+                <div class="form-row" id="materialFilter" style="display:none">
+                    <div class="form-group">
+                        <label>Material</label>
+                        <select id="materialSelect"></select>
+                    </div>
+                </div>
+                <div class="form-row" id="supplierFilter" style="display:none">
+                    <div class="form-group">
+                        <label>Supplier</label>
+                        <select id="supplierSelect"></select>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button class="btn btn-save" onclick="generateReport()">Generate Report</button>
+                    <button class="btn btn-edit" onclick="exportReport()">Export to Excel</button>
+                </div>
+            </div>
+            <div class="table-container" id="reportContainer">
+                <h3 id="reportTitle">Report Results</h3>
+                <div id="reportTableContainer"></div>
+            </div>
+        </div>
+
+        <!-- QA Status Tab -->
+        <div id="qa" class="tab-content">
+            <h2>QA Status Report</h2>
+            <div class="report-filters">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Search By</label>
+                        <select id="qaSearchType">
+                            <option value="material">Material Code</option>
+                            <option value="grn">GRN Number</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Search Value</label>
+                        <input type="text" id="qaSearchValue" placeholder="Enter search value">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>QA Status</label>
+                        <select id="qaStatusFilter">
+                            <option value="all">All</option>
+                            <option value="">Pending</option>
+                            <option value="YES">Approved</option>
+                            <option value="NO">Rejected</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Stock Status</label>
+                        <select id="stockMovedFilter">
+                            <option value="all">All</option>
+                            <option value="available">Available</option>
+                            <option value="consumed">Consumed</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button class="btn btn-save" onclick="searchQAStatus()">Search</button>
+                    <button class="btn btn-reset" onclick="resetQASearch()">Reset</button>
+                </div>
+            </div>
+            <div class="table-container">
+                <h3>QA Status Results</h3>
+                <div style="overflow-x: auto;">
+                    <table id="qaTable">
+                        <thead>
+                            <tr>
+                                <th>GRN No</th>
+                                <th>Date</th>
+                                <th>Material Code</th>
+                                <th>Material Details</th>
+                                <th>Batch No</th>
+                                <th>Qty Received</th>
+                                <th>Qty Consumed</th>
+                                <th>Available Qty</th>
+                                <th>QA Status</th>
+                                <th>Supplier</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="qaTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="alertModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeAlert()">&times;</span>
+            <p id="alertMessage"></p>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
